@@ -2,14 +2,7 @@
 
 name: Linters
 
-on:
-  push:
-    branches:
-      - main
-      - v2.**
-      - v3.**
-  pull_request: null
-
+on: push
 permissions: {}
 
 concurrency:
@@ -20,14 +13,15 @@ jobs:
 
   byte_level:
     name: Byte-level
-    runs-on: ubuntu-latest
+    runs-on: puzl-ubuntu-latest
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v3
 
       - name: Check file permissions
-        run: test "$(find . -type f -not -path './.git/*' -executable)" = "./bin/create-command-test"
+        run: test "$(find . -type f -not -path './.git/*' -executable)" = 
+          "./bin/create-command-test"
 
       - name: "Find non-printable ASCII characters"
         run: |
@@ -36,7 +30,7 @@ jobs:
 
   syntax_errors:
     name: Syntax errors
-    runs-on: ubuntu-latest
+    runs-on: puzl-ubuntu-latest
 
     steps:
       - name: Set up PHP
@@ -57,7 +51,7 @@ jobs:
     needs:
       - byte_level
       - syntax_errors
-    runs-on: ubuntu-latest
+    runs-on: puzl-ubuntu-latest
 
     steps:
       - name: Set up PHP
@@ -91,7 +85,7 @@ jobs:
     needs:
       - byte_level
       - syntax_errors
-    runs-on: ubuntu-latest
+    runs-on: puzl-ubuntu-latest
 
     steps:
       - name: Set up PHP
@@ -115,7 +109,8 @@ jobs:
           dependency-versions: highest
 
       - name: Check coding style
-        run: composer exec -- php-cs-fixer fix --diff --dry-run --allow-risky=yes --using-cache=no
+        run: composer exec -- php-cs-fixer fix --diff --dry-run 
+          --allow-risky=yes --using-cache=no
 
       - name: Search for TODO-s and FIXME-s
         run: |
@@ -126,7 +121,7 @@ jobs:
     needs:
       - byte_level
       - syntax_errors
-    runs-on: ubuntu-latest
+    runs-on: puzl-ubuntu-latest
 
     steps:
       - name: Checkout repository
@@ -147,7 +142,7 @@ jobs:
   changelog:
 
     name: Changelog
-    runs-on: ubuntu-latest
+    runs-on: puzl-ubuntu-latest
     timeout-minutes: 5
 
     if: >-
@@ -166,7 +161,7 @@ jobs:
       - name: Check for CHANGELOG entry
         env:
           TARGET: ${{ github.event.pull_request.base.ref }}
-        run:  |
+        run: |
           FILES_CHANGED=$(git diff --name-only origin/$TARGET...HEAD | grep -E 'CHANGELOG\.md' -c)
           if [ "$FILES_CHANGED" != "1" ]; then
             echo "CHANGELOG.md was not updated";

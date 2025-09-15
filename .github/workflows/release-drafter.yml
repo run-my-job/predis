@@ -1,12 +1,6 @@
 name: Release Drafter
 
-on:
-  push:
-    branches:
-      - main
-      - v2.**
-      - v3.**
-
+on: push
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -23,7 +17,7 @@ jobs:
       pull-requests: write
 
     name: Update release draft
-    runs-on: ubuntu-latest
+    runs-on: puzl-ubuntu-latest
 
     steps:
 
